@@ -1,0 +1,25 @@
+version: '3.7'
+
+services:
+  aw-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    container_name: activitywatch-server
+    image: activitywatch/aw-server
+    ports:
+      - "5600:5600/tcp"
+    restart: unless-stopped
+    volumes:
+      # Persist ActivityWatch data
+      - ./data/aw-server:/root/.local/share/activitywatch/aw-server/
+    environment:
+      # Allow connections from localhost (watchers running on host)
+      - AW_HOST=0.0.0.0
+      - AW_PORT=5600
+    networks:
+      - activitywatch
+
+networks:
+  activitywatch:
+    driver: bridge

@@ -1,0 +1,1 @@
+- Remember to setup python virtual environment when necessary

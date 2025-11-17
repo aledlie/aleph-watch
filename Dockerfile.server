@@ -1,0 +1,41 @@
+FROM debian:bookworm-slim
+
+LABEL maintainer="ActivityWatch Docker Setup"
+LABEL description="ActivityWatch Server - Hybrid Docker/Local Setup"
+
+# Set working directory
+RUN mkdir /app
+WORKDIR /app
+
+# Install dependencies and download latest ActivityWatch release
+RUN apt-get -qq -y update \
+  && apt-get install -qq -y --no-install-recommends \
+     ca-certificates \
+     unzip \
+     wget \
+     curl \
+     jq \
+  && echo "Fetching latest ActivityWatch release..." \
+  && DOWNLOAD_URL=$(curl -s https://api.github.com/repos/ActivityWatch/activitywatch/releases/latest \
+     | jq -r '.assets[] | select(.name | contains("linux-x86_64.zip")) | .browser_download_url') \
+  && echo "Downloading from: $DOWNLOAD_URL" \
+  && wget -q "$DOWNLOAD_URL" -O activitywatch.zip \
+  && unzip -q ./activitywatch.zip \
+  && rm ./activitywatch.zip \
+  && chmod +x ./activitywatch/aw-server/aw-server \
+  && apt-get purge -qq -y --auto-remove ca-certificates unzip wget curl jq \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
+
+# Expose aw-server port
+EXPOSE 5600
+
+# Use bash for shell
+SHELL ["/bin/bash", "-c"]
+
+# Health check to verify server is running
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+  CMD pgrep -f aw-server || exit 1
+
+# Start aw-server, binding to all interfaces so watchers on host can connect
+CMD ["/app/activitywatch/aw-server/aw-server", "--host", "0.0.0.0", "--port", "5600"]

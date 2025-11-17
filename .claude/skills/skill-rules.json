@@ -1,0 +1,76 @@
+{
+    "version": "1.0",
+    "description": "ActivityWatch project-specific skill activation rules",
+    "skills": {
+        "activitywatch-integration": {
+            "type": "domain",
+            "enforcement": "suggest",
+            "priority": "high",
+            "description": "Comprehensive ActivityWatch integration guide covering setup, watchers, API, client libraries, sync, data export, and MCP server",
+            "promptTriggers": {
+                "keywords": [
+                    "activitywatch",
+                    "aw-qt",
+                    "aw-server",
+                    "aw-watcher",
+                    "aw-client",
+                    "aw-sync",
+                    "activity tracking",
+                    "time tracking",
+                    "watcher module",
+                    "activitywatch api",
+                    "aql query",
+                    "bucket",
+                    "event",
+                    "heartbeat",
+                    "activitywatch integration",
+                    "activitywatch mcp",
+                    "custom watcher",
+                    "activitywatch data",
+                    "activitywatch export"
+                ],
+                "intentPatterns": [
+                    "(create|write|build|develop).*?(watcher|integration)",
+                    "(query|get|fetch|retrieve).*?(activitywatch|bucket|event)",
+                    "(setup|configure|install).*?(activitywatch|watcher|sync)",
+                    "(how to|how do I).*?(activitywatch|watcher|track|query)",
+                    "(integrate|connect|sync).*?(activitywatch|data)",
+                    "(export|backup|analyze).*?(activitywatch|time.*?data)",
+                    "(debug|troubleshoot|fix).*?(activitywatch|watcher|server)"
+                ]
+            },
+            "fileTriggers": {
+                "pathPatterns": [
+                    "**/aw-*/**/*.py",
+                    "**/aw-*/**/*.ts",
+                    "**/aw-*/**/*.js",
+                    "**/scripts/**/activitywatch*.py",
+                    "**/scripts/**/aw*.py"
+                ],
+                "contentPatterns": [
+                    "from aw_client import",
+                    "import.*aw_client",
+                    "ActivityWatchClient",
+                    "query_bucket",
+                    "find_bucket",
+                    "get_buckets",
+                    "create_bucket",
+                    "heartbeat"
+                ]
+            }
+        }
+    },
+    "notes": {
+        "enforcement_types": {
+            "suggest": "Skill suggestion appears but doesn't block execution",
+            "block": "Requires skill to be used before proceeding (guardrail)",
+            "warn": "Shows warning but allows proceeding"
+        },
+        "priority_levels": {
+            "critical": "Highest - Always trigger when matched",
+            "high": "Important - Trigger for most matches",
+            "medium": "Moderate - Trigger for clear matches",
+            "low": "Optional - Trigger only for explicit matches"
+        }
+    }
+}
