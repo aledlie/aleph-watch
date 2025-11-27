@@ -12,7 +12,13 @@ else
     _version=$(git describe --tags --abbrev=0 --exact-match 2>/dev/null)
     if [[ -z $_version ]]; then
         # Latest tag + commit ID
-        _version="$(git describe --tags --abbrev=0).dev-$(git rev-parse --short HEAD)"
+        latest_tag=$(git describe --tags --abbrev=0 2>/dev/null)
+        if [[ -z $latest_tag ]]; then
+            # No tags at all, use a default version
+            _version="v0.0.0.dev-$(git rev-parse --short HEAD)"
+        else
+            _version="${latest_tag}.dev-$(git rev-parse --short HEAD)"
+        fi
     fi
 fi
 
